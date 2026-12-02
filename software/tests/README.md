@@ -4,6 +4,7 @@ This directory contains standalone test programs for verifying the functionality
 
 All tests are written in MicroPython and are designed to verify individual components before running the complete application.
 
+
 ## Available Tests
 
 | Component | Test File | Description |
@@ -14,6 +15,7 @@ All tests are written in MicroPython and are designed to verify individual compo
 | Push Button | [button_test.py](button_test.py) | Verifies button press and release detection, internal pull-up resistor, and press counting. |
 | MQ-9 Gas Sensor | [mq9_test.py](mq9_test.py) | Verifies analog signal acquisition and ADC voltage calculation. |
 
+
 ## Test Descriptions
 
 ### BME280 Sensor Test
@@ -23,6 +25,7 @@ The test checks whether the BME280 sensor is detected on the I2C bus at address 
 It then performs 10 measurements of temperature, humidity, and atmospheric pressure, checking whether the measured values are within predefined ranges.
 
 **Expected result:** All measurements are completed successfully and the terminal displays `PASS`.
+
 
 ### SH1106 OLED Display Test
 
@@ -37,6 +40,7 @@ Each pattern is displayed for 10 seconds. The test also measures the time requir
 
 **Expected result:** All patterns are displayed correctly without missing pixels or rendering errors.
 
+
 ### RGB LED Test
 
 The test verifies seven LED colors: red, green, blue, yellow, cyan, purple, and white.
@@ -44,6 +48,7 @@ The test verifies seven LED colors: red, green, blue, yellow, cyan, purple, and 
 Each color is displayed for 3 seconds. The LED then blinks yellow six times to simulate the connection process.
 
 **Expected result:** All colors are displayed correctly, followed by yellow blinking. The LED turns off when the test finishes.
+
 
 ### Push Button Test
 
@@ -59,19 +64,25 @@ Holding the button does not continuously increase the counter.
 
 **Expected result:** Each button press and release is detected correctly, and the counter increases once per press without repeated events.
 
+
 ### MQ-9 Gas Sensor Test
 
 The test verifies analog signal acquisition from the MQ-9 gas sensor using GPIO 26 (ADC0).
 
+The MQ-9 sensor is powered by 5 V, and its analog output is connected to the ADC input through a voltage divider consisting of two 10 kΩ resistors.
+
 The program reads raw ADC values in the range of 0–65535 and converts them into voltage using a reference voltage of 3.3 V.
 
 The raw ADC value and calculated ADC input voltage are displayed in the terminal every 2 seconds.
+
+Unlike the main application, this standalone test displays the ADC input voltage without voltage divider compensation.
 
 Before running the test, the sensor should be allowed to warm up according to its requirements. The voltage applied to the ADC input must not exceed 3.3 V.
 
 The test verifies analog signal acquisition only. It does not verify gas concentration measurement accuracy or sensor calibration.
 
 **Expected result:** ADC values and corresponding voltages are displayed every 2 seconds without unexpected program errors.
+
 
 ## Running the Tests
 
@@ -88,6 +99,7 @@ The BME280 and SH1106 tests require their corresponding driver libraries, [bme28
 
 The RGB LED, push button, and MQ-9 tests use built-in MicroPython modules and do not require additional driver libraries.
 
+
 ## Test Results
 
 | Component | Status |
@@ -95,9 +107,9 @@ The RGB LED, push button, and MQ-9 tests use built-in MicroPython modules and do
 | BME280 Sensor | PASS |
 | SH1106 OLED Display | PASS |
 | RGB LED | PASS |
-| Push Button | Pending |
-| MQ-9 Gas Sensor | Pending |
+| Push Button | PASS |
+| MQ-9 Gas Sensor | PASS |
 
-The BME280 sensor, SH1106 OLED display, and RGB LED have been successfully verified on the Raspberry Pi Pico W and operate as expected.
+All five hardware components have been successfully tested on the Raspberry Pi Pico W and operate as expected.
 
-The push button and MQ-9 gas sensor tests are prepared and awaiting hardware verification.
+The components have also been integrated into the complete application and verified during normal system operation.
