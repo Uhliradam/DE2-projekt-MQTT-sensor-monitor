@@ -114,6 +114,7 @@ The MQTT Sensor Monitor is based on the Raspberry Pi Pico W microcontroller. It 
 | Push Button | Momentary push button | 1 | Switches between OLED display modes | GPIO | — |
 | Breadboard | Solderless | 1 | Provides hardware prototyping connections | — | — |
 | Jumper Wires | Connecting wires | 17 | Connect individual hardware components | — | — |
+| Resistor | 10 kΩ | 2 | Voltage divider for the MQ-9 analog output | Analog | – |
 | Wi-Fi Access Point | Wireless network | 1 | Provides wireless network connectivity | Wi-Fi | — |
 | Computer | MQTT server | 1 | Hosts the Eclipse Mosquitto MQTT broker and web dashboard | Wi-Fi / Ethernet | — |
 
