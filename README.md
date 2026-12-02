@@ -38,6 +38,7 @@ An IoT environmental monitoring system that measures temperature, humidity, and 
 - [Installation and Setup](#installation-and-setup)
 - [Project Structure](#project-structure)
 - [License](#license)
+- [Related Documentation](#related-documentation)
 
 
 ## Overview
@@ -527,6 +528,11 @@ DE2-projekt-MQTT-sensor-monitor/
 ## License
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for more details.
 
+
+## Related Documentation
+- [Main Application Documentation](software/README.md)
+- [Component Tests Documentation](software/tests/README.md)
+- [Node-RED Dashboard Documentation](dashboard/README.md)
 
 
 
