@@ -181,7 +181,7 @@
         "type": "function",
         "z": "a1b2c3d4e5f60001",
         "name": "rozdělit hodnoty",
-        "func": "// Z jedné zprávy {t, h, p, a, g} udělá 4 samostatné zprávy,\n// každou pro jeden výstup (teplota, vlhkost, tlak, plyn).\nconst d = msg.payload;\nreturn [\n    { topic: \"Teplota\", payload: d.t },\n    { topic: \"Vlhkost\", payload: d.h },\n    { topic: \"Tlak\",    payload: d.p },\n    { topic: \"Plyn\",    payload: d.g }\n];",
+        "func": "// Z jedné zprávy {t, h, p, a, g} udělá 4 samostatné zprávy,\n// každou pro jeden výstup (teplota, vlhkost, tlak, plyn).\n// Hodnota, která ve zprávě chybí (výpadek BME280), se dál nepošle.\nconst d = msg.payload;\nconst out = (topic, value) => value === undefined ? null : { topic, payload: value };\nreturn [\n    out(\"Teplota\", d.t),\n    out(\"Vlhkost\", d.h),\n    out(\"Tlak\",    d.p),\n    out(\"Plyn\",    d.g)\n];",
         "outputs": 4,
         "timeout": 0,
         "noerr": 0,

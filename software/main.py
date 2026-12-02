@@ -98,10 +98,10 @@ MOON_CY = 32
 MOON_R = 30             # poloměr [px]
 
 # Intervaly tasků [s]
-SENSOR_INTERVAL_S = 2
+SENSOR_INTERVAL_S = 5
 DISPLAY_INTERVAL_S = 1
 WIFI_INTERVAL_S = 5
-MQTT_INTERVAL_S = 5
+MQTT_INTERVAL_S = 45
 MQTT_WAIT_WIFI_S = 1    # jak často MQTT kontroluje, jestli už je Wi-Fi
 LED_INTERVAL_S = 0.5    # zároveň rychlost blikání
 BUTTON_INTERVAL_S = 0.03    # jak často se čte tlačítko
@@ -212,6 +212,7 @@ def draw_sensor_screen(oled, state):
     # Naměřené hodnoty
     if state.values is None:
         oled.text("Sensor error!", 0, 28)
+        oled.text(f"G:{state.gas:.2f}V", 0, 44)     # plyn měří jiný senzor
     else:
         t, h, p, a = state.values
         oled.text(f"T: {t:6.1f} C", 0, 14)
@@ -303,15 +304,15 @@ def mqtt_close(client):
 
 
 def make_payload(values, gas):
-    """Převede (t, h, p, a) a napětí plynu na JSON text pro MQTT."""
-    t, h, p, a = values
-    return json.dumps({
-        "t": round(t, 2),
-        "h": round(h, 2),
-        "p": round(p, 2),
-        "a": round(a),
-        "g": round(gas, 2),
-    })
+    """Vytvoří JSON pro MQTT. Plyn je v něm vždy, zbytek jen když BME280 funguje."""
+    data = {"g": round(gas, 2)}
+    if values is not None:
+        t, h, p, a = values
+        data["t"] = round(t, 2)
+        data["h"] = round(h, 2)
+        data["p"] = round(p, 2)
+        data["a"] = round(a)
+    return json.dumps(data)
 
 
 # ==================== Sdílený stav ====================
@@ -386,10 +387,7 @@ async def mqtt_task(state):
                 state.mqtt_ok = True
                 print("MQTT: pripojeno k", MQTT_BROKER)
 
-            if state.values is not None:
-                client.publish(MQTT_TOPIC_DATA, make_payload(state.values, state.gas))
-            else:
-                client.ping()       # nic k odeslání, jen udržet spojení
+            client.publish(MQTT_TOPIC_DATA, make_payload(state.values, state.gas))
         except OSError as e:
             print("MQTT chyba:", e)
             if client is not None:
