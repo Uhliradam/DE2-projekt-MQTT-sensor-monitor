@@ -21,6 +21,7 @@ This document describes the internal operation of the main program. General proj
 - [MQTT Data Processing](#mqtt-data-processing)
 - [Error Handling](#error-handling)
 - [Program Execution](#program-execution)
+- [Related Documentation](#related-documentation)
 
 
 ## Program Initialization
@@ -396,3 +397,10 @@ The main tasks run continuously until the application is interrupted or an unhan
 A `KeyboardInterrupt` is handled to allow the program to stop from the MicroPython console.
 
 The `finally` block turns off the RGB LED and creates a new asyncio event loop so the application can be started again.
+
+
+## Related Documentation
+- [Main Project README](../README.md)
+- [Component Tests Documentation](tests/README.md)
+- [Node-RED Dashboard Documentation](../dashboard/README.md)
+
