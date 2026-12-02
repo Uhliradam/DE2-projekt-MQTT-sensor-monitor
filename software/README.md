@@ -8,6 +8,7 @@ It coordinates environmental and gas sensor measurements, OLED display modes, Wi
 
 This document describes the internal operation of the main program. General project information, hardware connections, software architecture, and timing are available in the [main project README](../README.md).
 
+
 ## Table of Contents
 
 - [Program Initialization](#program-initialization)
@@ -20,6 +21,7 @@ This document describes the internal operation of the main program. General proj
 - [MQTT Data Processing](#mqtt-data-processing)
 - [Error Handling](#error-handling)
 - [Program Execution](#program-execution)
+
 
 ## Program Initialization
 
@@ -38,6 +40,7 @@ The initialization process consists of the following steps:
 9. Start seven asynchronous tasks using `asyncio.gather()`.
 
 The initialization functions report selected hardware errors to the console. If the BME280 sensor or OLED display cannot be initialized, the application can continue with reduced functionality.
+
 
 ## Main Functions
 
@@ -67,21 +70,25 @@ The main program contains functions responsible for hardware initialization, sen
 | `make_payload(values, gas)` | Converts environmental measurements and gas sensor voltage into a JSON message. |
 | `main()` | Initializes the application and starts all asynchronous tasks. |
 
+
 ## Asynchronous Tasks
 
 The application starts seven asynchronous tasks using MicroPython `asyncio`.
 
 The tasks periodically yield control using `await asyncio.sleep()`, allowing multiple system functions to operate concurrently.
 
-| Task | Description |
-|---|---|
-| `sensor_task()` | Reads environmental measurements and gas sensor voltage. |
-| `display_task()` | Updates the currently selected OLED display mode. |
-| `wifi_task()` | Monitors Wi-Fi connectivity and attempts reconnection when necessary. |
-| `mqtt_task()` | Manages MQTT communication and publishes sensor measurements. |
-| `led_task()` | Updates RGB LED indication according to connection status. |
-| `button_task()` | Detects button presses and switches between display modes. |
-| `time_task()` | Synchronizes the internal clock using NTP. |
+| Task | Interval | Description |
+|---|---|---|
+| `sensor_task()` | 5 s | Reads environmental measurements and gas sensor output voltage. |
+| `display_task()` | 1 s | Updates the currently selected OLED display mode. |
+| `wifi_task()` | 5 s | Monitors Wi-Fi connectivity and attempts reconnection when necessary. |
+| `mqtt_task()` | 45 s | Manages MQTT communication and publishes sensor measurements. |
+| `led_task()` | 0.5 s | Updates RGB LED indication according to connection status. |
+| `button_task()` | 30 ms | Detects button presses and switches between display modes. |
+| `time_task()` | 5 s (retry) | Synchronizes the internal clock using NTP. |
+
+The specified intervals represent the configured delays between task iterations rather than measured execution times.
+
 
 ### Sensor Task
 
@@ -94,6 +101,7 @@ The `read_gas()` function reads the analog output of the MQ-9 sensor. The result
 Successful environmental measurements and gas sensor voltage are printed to the MicroPython console.
 
 If a BME280 measurement fails, `state.values` is set to `None`.
+
 
 ### Display Task
 
@@ -108,6 +116,7 @@ The application supports two display modes:
 
 If an OLED communication error occurs, the error is printed to the console and the task continues.
 
+
 ### Wi-Fi Task
 
 The `wifi_task()` function checks the wireless connection using `wifi.isconnected()`.
@@ -116,17 +125,19 @@ If the connection is unavailable, it attempts to reconnect using `connect_async(
 
 The task updates the connection flags in the shared state and prints the assigned IP address after successful connection.
 
+
 ### MQTT Task
 
 The `mqtt_task()` function manages communication with the MQTT broker.
 
-When Wi-Fi is available, the task establishes an MQTT connection if necessary and publishes the latest sensor measurements.
+When Wi-Fi is available, the task establishes an MQTT connection if necessary and publishes the latest sensor measurements every 45 seconds.
 
-If no valid BME280 measurements are available, the client sends an MQTT ping instead.
+If no valid BME280 measurements are available, the task continues publishing the MQ-9 output voltage without the environmental measurements.
 
 If communication fails, the client socket is closed and the application attempts to reconnect during a later task cycle.
 
 When Wi-Fi becomes unavailable, the MQTT connection is closed and the task waits for wireless connectivity to be restored.
+
 
 ### RGB LED Task
 
@@ -141,6 +152,7 @@ The LED color is determined by the connection flags stored in the shared applica
 | Blinking Yellow | A Wi-Fi connection attempt is in progress. |
 
 The `blink_on` variable alternates between `True` and `False` every 0.5 seconds, enabling the blinking indication.
+
 
 ### Button Task
 
@@ -159,6 +171,7 @@ Each detected press switches `state.screen` between `sensor` and `moon`.
 
 Holding the button does not continuously switch between display modes.
 
+
 ### Time Synchronization Task
 
 The `time_task()` function synchronizes the internal clock of the Raspberry Pi Pico W using the Network Time Protocol (NTP).
@@ -170,6 +183,7 @@ After successful synchronization, `state.time_ok` is set to `True`.
 If synchronization fails, the task retries after five seconds.
 
 The task finishes after successful synchronization. The synchronized clock is subsequently used for lunar phase calculations.
+
 
 ## Shared Application State
 
@@ -189,9 +203,12 @@ The shared state allows individual tasks to access the latest measurements, conn
 
 The default display mode after startup is `sensor`.
 
+
 ## Gas Sensor Data Processing
 
 The MQ-9 sensor provides an analog output signal related to the presence of carbon monoxide and combustible gases.
+
+The sensor is powered by 5 V, and its analog output is connected to GP26 (ADC0) through a voltage divider consisting of two 10 kΩ resistors. The voltage divider reduces the sensor output voltage by a factor of two to protect the 3.3 V ADC input.
 
 The analog signal is read using the MicroPython `ADC` interface.
 
@@ -209,11 +226,12 @@ The application then applies the configured voltage divider compensation:
 return pin_voltage * GAS_DIVIDER
 ```
 
-The current implementation uses `GAS_DIVIDER = 2`, assuming a voltage divider consisting of two equal resistors.
+The current implementation uses `GAS_DIVIDER = 2` to reconstruct the original sensor output voltage.
 
-The resulting value is stored in the shared application state and displayed on the OLED and transmitted through MQTT.
+The resulting value is stored in the shared application state, displayed on the OLED and transmitted through MQTT.
 
 The gas sensor output is represented in volts. The application does not convert the measured voltage into gas concentration in ppm.
+
 
 ## OLED Display Modes
 
@@ -235,6 +253,7 @@ The bottom line displays the current Wi-Fi and MQTT connection status.
 
 If BME280 measurements are unavailable, a sensor error message is displayed.
 
+
 ### Lunar Phase Screen
 
 The lunar phase screen displays a graphical representation of the current lunar phase.
@@ -244,6 +263,7 @@ The displayed image is calculated directly by the Raspberry Pi Pico W.
 If the internal clock has not been synchronized, the display shows a waiting message instead of the lunar phase.
 
 The push button allows the user to return to the environmental measurement screen.
+
 
 ## Lunar Phase Calculation
 
@@ -278,6 +298,7 @@ An elliptical outline is drawn around the lunar disc.
 
 This method provides an approximate graphical representation of the current lunar phase without requiring an external astronomical API.
 
+
 ## MQTT Data Processing
 
 The `make_payload()` function converts environmental measurements and gas sensor voltage into a JSON message.
@@ -306,6 +327,14 @@ Temperature, humidity, pressure, and gas sensor voltage are rounded to two decim
 
 Estimated altitude is rounded to the nearest integer.
 
+If no valid BME280 measurements are available, the JSON message contains only the MQ-9 output voltage:
+
+```json
+{
+  "g": 0.85
+}
+```
+
 ### MQTT Topics
 
 | Topic | Description |
@@ -315,9 +344,10 @@ Estimated altitude is rounded to the nearest integer.
 
 After establishing an MQTT connection, the application publishes a retained `online` status message.
 
-An `offline` message is configured as the MQTT Last Will, allowing the broker to indicate an unexpected connection loss.
+An `offline` message is configured as the retained MQTT Last Will, allowing the broker to indicate an unexpected connection loss.
 
 The MQTT client uses a keepalive interval of 30 seconds and a connection timeout of three seconds.
+
 
 ## Error Handling
 
@@ -332,11 +362,12 @@ The application includes basic error handling for selected hardware and communic
 | OLED communication failure | Prints an error message and continues. |
 | Wi-Fi disconnection | Attempts reconnection asynchronously. |
 | MQTT communication failure | Closes the client and attempts reconnection during a later cycle. |
-| Missing BME280 measurements | Sends an MQTT ping instead of sensor data. |
+| Missing BME280 measurements | Continues publishing the MQ-9 output voltage without environmental measurements. |
 | NTP synchronization failure | Retries time synchronization. |
 | Time not synchronized | Displays a waiting message on the lunar phase screen. |
 
 Selected hardware and communication errors are handled using `try` and `except` blocks.
+
 
 ## Program Execution
 
