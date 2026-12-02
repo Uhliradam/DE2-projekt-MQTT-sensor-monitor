@@ -1,7 +1,7 @@
 # DE2-projekt-MQTT-sensor-monitor
 > MQTT Sensor Monitor using Raspberry Pi Pico W and MicroPython.
 
-An IoT environmental monitoring system that measures temperature, humidity, and atmospheric pressure using a BME280 sensor. The measured data is transmitted via Wi-Fi to an Eclipse Mosquitto MQTT broker and visualized on a web dashboard. An SH1106 OLED display shows the measured values, while an RGB LED indicates the connection status.
+An IoT environmental monitoring system that measures temperature, humidity, and atmospheric pressure using a BME280 sensor and monitors the analog output of an MQ-9 gas sensor. The measured data is transmitted via Wi-Fi to an Eclipse Mosquitto MQTT broker and visualized on a Node-RED Dashboard. An SH1106 OLED display provides two display modes for sensor measurements and lunar phases, which can be switched using a push button. An RGB LED indicates the Wi-Fi and MQTT connection status.
 
 
 ## Poster
