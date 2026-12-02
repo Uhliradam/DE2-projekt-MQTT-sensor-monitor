@@ -1,7 +1,7 @@
 # DE2-projekt-MQTT-sensor-monitor
 > MQTT Sensor Monitor using Raspberry Pi Pico W and MicroPython.
 
-An IoT environmental monitoring system that measures temperature, humidity, and atmospheric pressure using a BME280 sensor and monitors the analog output of an MQ-9 gas sensor. The measured data is transmitted via Wi-Fi to an Eclipse Mosquitto MQTT broker and visualized on a Node-RED Dashboard. An SH1106 OLED display provides two display modes for sensor measurements and lunar phases, which can be switched using a push button. An RGB LED indicates the Wi-Fi and MQTT connection status.
+An IoT environmental monitoring system that measures temperature, humidity, and atmospheric pressure using a BME280 sensor and monitors the analog output voltage of an MQ-9 gas sensor. The measured data is transmitted via Wi-Fi to an Eclipse Mosquitto MQTT broker and visualized on a Node-RED Dashboard. An SH1106 OLED display provides two display modes for sensor measurements and lunar phases, which can be switched using a push button. The current lunar phase is calculated using time synchronized via NTP. An RGB LED indicates the Wi-Fi and MQTT connection status.
 
 
 ## Poster
@@ -14,8 +14,6 @@ An IoT environmental monitoring system that measures temperature, humidity, and 
 
 
 ## Table of Contents
-- [Poster](#poster)
-- [Video Demonstration](#video-demonstration)
 - [Overview](#overview)
 - [Team](#team)
 - [How It Works](#how-it-works)
@@ -30,10 +28,13 @@ An IoT environmental monitoring system that measures temperature, humidity, and 
   - [Software Dependencies](#software-dependencies)
   - [Module Interfaces (API)](#module-interfaces-api)
   - [Software Block Diagram](#software-block-diagram)
+  - [OLED Display Modes](#oled-display-modes)
+    - [Sensor Measurement Mode](#sensor-measurement-mode)
+    - [Lunar Phase Mode](#lunar-phase-mode)
   - [Timing and Concurrency](#timing-and-concurrency)
   - [Component Tests](#component-tests)
-  - [Web Dashboard](#web-dashboard)
-
+  - [Node-RED Dashboard](#node-red-dashboard)
+- [Installation and Setup](#installation-and-setup)
 - [Project Structure](#project-structure)
 - [License](#license)
 
@@ -42,14 +43,14 @@ An IoT environmental monitoring system that measures temperature, humidity, and 
 
 The MQTT Sensor Monitor is an IoT project designed to monitor environmental conditions using a Raspberry Pi Pico W and MicroPython.
 
-The system measures temperature, humidity, and atmospheric pressure using a BME280 sensor and monitors the analog output of an MQ-9 gas sensor. The collected data is transmitted over Wi-Fi to an Eclipse Mosquitto MQTT broker and visualized through a web dashboard.
+The system measures temperature, humidity, and atmospheric pressure using a BME280 sensor and monitors the analog output voltage of an MQ-9 gas sensor. The collected data is transmitted over Wi-Fi to an Eclipse Mosquitto MQTT broker and visualized through a Node-RED Dashboard.
 
 The SH1106 OLED display provides two display modes: environmental measurements and lunar phases. A push button allows the user to switch between these modes. The current lunar phase is calculated using time synchronized via NTP.
 
 The project demonstrates:
 
 - Environmental monitoring using a BME280 sensor
-- Gas detection using an MQ-9 sensor
+- Gas sensor output voltage monitoring using an MQ-9 sensor
 - I2C communication between hardware components
 - Analog signal acquisition using ADC
 - GPIO-based input and output control
@@ -59,7 +60,7 @@ The project demonstrates:
 - Display mode switching using a push button
 - Time synchronization using NTP
 - Lunar phase calculation and visualization
-- Real-time data visualization using graphs
+- Real-time data visualization using Node-RED Dashboard
 - Modular programming in MicroPython
 - RGB LED indication of Wi-Fi and MQTT connection status
 
@@ -78,28 +79,28 @@ This project is developed by a team of four students as part of the BPC-DE2 (Dig
 
 ## How It Works
 
-The MQTT Sensor Monitor collects environmental data using BME280 and MQ-9 sensors connected to a Raspberry Pi Pico W. The measured values are transmitted over Wi-Fi to an Eclipse Mosquitto MQTT broker and displayed on a web dashboard.
+The MQTT Sensor Monitor collects environmental data using BME280 and MQ-9 sensors connected to a Raspberry Pi Pico W. The measured values are transmitted over Wi-Fi to an Eclipse Mosquitto MQTT broker and visualized on a Node-RED Dashboard.
 
 | Step | Action | Description |
 |------|--------|-------------|
 | 1 | System Startup | Raspberry Pi Pico W initializes the sensors, OLED display, RGB LED, push button, and Wi-Fi interface. |
 | 2 | Wi-Fi Connection | The device connects to the configured Wi-Fi network. |
-| 3 | Time Synchronization | The device synchronizes its internal clock using NTP. |
-| 4 | MQTT Connection | The device establishes a connection with the MQTT broker. |
-| 5 | Sensor Measurement | The BME280 measures temperature, humidity, and atmospheric pressure. The MQ-9 provides an analog voltage related to gas presence. |
-| 6 | Data Transmission | Sensor readings are published to MQTT topics at regular intervals. |
+| 3 | Time Synchronization | The device synchronizes its internal clock with UTC using NTP. |
+| 4 | MQTT Connection | The device establishes a connection with the MQTT broker and publishes its online status. |
+| 5 | Sensor Measurement | The BME280 measures temperature, humidity, and atmospheric pressure, from which altitude is estimated. The analog output voltage of the MQ-9 sensor is measured using ADC. |
+| 6 | Data Transmission | Sensor readings are published to the MQTT broker in JSON format at regular intervals. |
 | 7 | Local Visualization | The SH1106 OLED display shows sensor measurements and Wi-Fi/MQTT connection status. |
 | 8 | Display Mode Switching | The push button switches between the sensor measurement screen and the lunar phase screen. |
-| 9 | Lunar Phase Calculation | The current lunar phase is calculated using the synchronized time and visualized on the OLED display. |
-| 10 | RGB LED Status Indication | The RGB LED indicates connection status: green when connected, red when disconnected, and blinking yellow while connecting. |
-| 11 | Data Visualization | A web dashboard displays current measurements and graphs. |
+| 9 | Lunar Phase Calculation | The current lunar phase is estimated using the synchronized time and visualized on the OLED display. |
+| 10 | RGB LED Status Indication | The RGB LED indicates connection status: green when both Wi-Fi and MQTT are connected, red when either connection is unavailable, and blinking yellow while connecting to Wi-Fi. |
+| 11 | Data Visualization | The Node-RED Dashboard displays current measurements, historical graphs, and device status. |
 
-The system detects connection failures and automatically reconnects when the Wi-Fi network or MQTT broker becomes unavailable.
+The system uses asynchronous tasks to perform sensor measurements, display updates, network communication, and user input handling concurrently. It detects connection failures and automatically attempts to reconnect to the Wi-Fi network or MQTT broker.
 
 
 ## Hardware
 
-The MQTT Sensor Monitor is based on the Raspberry Pi Pico W microcontroller. It uses a BME280 sensor to measure environmental conditions and Wi-Fi connectivity to transmit data to an Eclipse Mosquitto MQTT broker. An SH1106 OLED display provides local visualization of measurements, while an RGB LED indicates the Wi-Fi and MQTT connection status.
+The MQTT Sensor Monitor is based on the Raspberry Pi Pico W microcontroller. It uses a BME280 sensor to measure environmental conditions and an MQ-9 gas sensor to monitor its analog output voltage. The SH1106 OLED display provides local visualization of sensor measurements and lunar phases. A push button allows switching between display modes, while an RGB LED indicates the Wi-Fi and MQTT connection status. The measured data is transmitted via Wi-Fi to an Eclipse Mosquitto MQTT broker.
 
 
 ### Hardware Components (BOM)
@@ -110,13 +111,13 @@ The MQTT Sensor Monitor is based on the Raspberry Pi Pico W microcontroller. It 
 | BME280 Sensor | BME280 | 1 | Measures temperature, humidity, and atmospheric pressure | I2C | [View Datasheet](datasheets/bme280.pdf) |
 | SH1106 OLED Display | 128 × 64 pixels | 1 | Displays sensor measurements, connection status, and lunar phases | I2C | [View Datasheet](datasheets/sh1106.pdf) |
 | RGB LED Module | Common cathode | 1 | Indicates Wi-Fi and MQTT connection status using different colors | GPIO | — |
-| MQ-9 Gas Sensor | MQ-9 | 1 | Detects carbon monoxide and combustible gases | ADC | [View Datasheet](datasheets/mq9.pdf) |
+| MQ-9 Gas Sensor | MQ-9 | 1 | Provides an analog voltage in response to carbon monoxide and combustible gases | ADC | [View Datasheet](datasheets/mq9.pdf) |
 | Push Button | Momentary push button | 1 | Switches between OLED display modes | GPIO | — |
+| Resistor | 10 kΩ | 2 | Voltage divider for the MQ-9 analog output | Analog | — |
 | Breadboard | Solderless | 1 | Provides hardware prototyping connections | — | — |
 | Jumper Wires | Connecting wires | 17 | Connect individual hardware components | — | — |
-| Resistor | 10 kΩ | 2 | Voltage divider for the MQ-9 analog output | Analog | – |
 | Wi-Fi Access Point | Wireless network | 1 | Provides wireless network connectivity | Wi-Fi | — |
-| Computer | MQTT server | 1 | Hosts the Eclipse Mosquitto MQTT broker and web dashboard | Wi-Fi / Ethernet | — |
+| Computer | MQTT server | 1 | Hosts the Eclipse Mosquitto MQTT broker and Node-RED Dashboard | Wi-Fi / Ethernet | — |
 
 
 ### Hardware Connections
@@ -145,7 +146,7 @@ The RGB LED indicates the connection status as follows:
 
 - Green: Wi-Fi and MQTT connections are established.
 - Red: Wi-Fi or MQTT connection is unavailable.
-- Blinking yellow: The system is attempting to establish or restore a connection.
+- Blinking yellow: The system is attempting to establish or restore a Wi-Fi connection.
 
 The push button is used to switch between the environmental measurement display and the lunar phase display. It is connected to GP15 using an internal pull-up resistor.
 
@@ -154,13 +155,18 @@ The push button is used to switch between the environmental measurement display 
 | GP15 (Pin 20) | Terminal 1 | Display mode switching |
 | GND | Terminal 2 | Ground |
 
-The MQ-9 gas sensor is connected to the analog input of the Raspberry Pi Pico W. Its analog output voltage is used to monitor the sensor response to gases.
+The MQ-9 gas sensor is powered by a 5 V supply and connected to the analog input of the Raspberry Pi Pico W through a voltage divider.
 
 | Raspberry Pi Pico W | MQ-9 | Function |
 |---------------------|------|----------|
-| GP26 (Pin 31) | A0 | Analog input (ADC0) |
-| 3V3(OUT) (Pin 36) | VCC | 3.3 V Power Supply |
+| GP26 (Pin 31) | A0 | Analog input (ADC0) through a voltage divider |
+| VBUS (Pin 40) | VCC | 5 V Power Supply |
 | GND | GND | Ground |
+| Not connected | D0 | Unused digital output |
+
+The voltage divider consists of two 10 kΩ resistors and reduces the analog output voltage by a factor of two. This protects the 3.3 V ADC input of the Raspberry Pi Pico W. The original sensor output voltage is reconstructed in the software using a correction factor of two.
+
+The measured gas sensor output voltage is expressed in volts (V).
 
 The detailed connections are illustrated in the electrical schematic below.
 
@@ -172,21 +178,21 @@ The detailed connections are illustrated in the electrical schematic below.
 
 ### Electrical Schematic
 
-The following schematic shows the detailed electrical connections and pin assignments of the Raspberry Pi Pico W, BME280 sensor, SH1106 OLED display, and RGB LED module.
+The following schematic shows the detailed electrical connections and pin assignments of the Raspberry Pi Pico W, BME280 sensor, SH1106 OLED display, RGB LED module, push button, and MQ-9 gas sensor with a voltage divider consisting of two 10 kΩ resistors.
 
 ![Electrical Schematic](images/Electrical_Scheme_DE2.png)
 
 
 ### Physical Hardware Setup
 
-The following image shows the actual hardware setup of the MQTT Sensor Monitor, including the Raspberry Pi Pico W, BME280 sensor, SH1106 OLED display, and RGB LED.
+The following image shows the final hardware setup of the MQTT Sensor Monitor, including the Raspberry Pi Pico W, BME280 sensor, SH1106 OLED display, RGB LED module, push button, and MQ-9 gas sensor with a voltage divider.
 
 ![Physical Hardware Setup](images/physical_setup.jpg)
 
 
 ## Software
 
-The software is developed in MicroPython and handles sensor measurements, Wi-Fi connectivity, MQTT communication, OLED display control, and RGB LED status indication.
+The software is developed in MicroPython and handles environmental sensor measurements, gas sensor output voltage monitoring, Wi-Fi connectivity, MQTT communication, OLED display control, push button input, NTP time synchronization, lunar phase calculation, and RGB LED status indication.
 
 The Raspberry Pi Pico W runs MicroPython version 3.15.2.
 
@@ -197,17 +203,17 @@ The software is divided into functional modules to simplify development, testing
 
 | Module | Description |
 |--------|-------------|
-| BME280 Driver | Handles I2C communication and reads temperature, humidity, and atmospheric pressure. |
-| MQ-9 Driver | Reads and processes the analog output voltage of the gas sensor using ADC. |
-| Wi-Fi Manager | Manages Wi-Fi connectivity and connection status. |
+| BME280 Driver | Handles I2C communication and reads temperature, humidity, atmospheric pressure, and estimated altitude. |
+| MQ-9 Driver | Reads the analog output voltage using ADC and compensates for the voltage divider. |
+| Wi-Fi Manager | Manages Wi-Fi connectivity, connection status, and automatic reconnection. |
 | NTP Client | Synchronizes the internal clock using the Network Time Protocol. |
-| Lunar Phase Calculator | Calculates the current lunar phase using the synchronized time. |
+| Lunar Phase Calculator | Estimates the current lunar phase using the synchronized time. |
 | SH1106 OLED Controller | Handles OLED display updates, sensor measurements, connection status, and lunar phase visualization. |
-| MQTT Client | Publishes sensor data to the Eclipse Mosquitto MQTT broker. |
+| MQTT Client | Publishes sensor measurements in JSON format and reports device status to the Eclipse Mosquitto MQTT broker. |
 | RGB LED Controller | Controls RGB LED colors and blinking patterns based on Wi-Fi and MQTT connection status. |
 | Button Handler | Handles push button input and switches between OLED display modes. |
-| Main Application | Coordinates sensor measurements, communication, periodic tasks, and system operation. |
-| Web Dashboard | Displays received measurements and real-time graphs using Node-RED. |
+| Main Application | Coordinates sensor measurements, communication, asynchronous tasks, and system operation. |
+| Node-RED Dashboard | Visualizes received sensor measurements, historical data, and device status. |
 
 
 ### Software Dependencies
@@ -217,7 +223,7 @@ The MQTT Sensor Monitor is developed in MicroPython for the Raspberry Pi Pico W.
 | Library / Module | Description |
 |---|---|
 | `machine` | Provides access to GPIO pins, the I2C interface, and ADC for analog sensor measurements. |
-| `asyncio` | Manages concurrent tasks and asynchronous system operation. |
+| `asyncio` / `uasyncio` | Manages concurrent tasks and asynchronous system operation. |
 | `network` | Provides Wi-Fi connectivity through the Raspberry Pi Pico W wireless interface. |
 | `rp2` | Provides Raspberry Pi RP2-specific functionality. |
 | `json` | Encodes sensor measurements into JSON messages for MQTT transmission. |
@@ -228,7 +234,7 @@ The MQTT Sensor Monitor is developed in MicroPython for the Raspberry Pi Pico W.
 | `framebuf` | Provides framebuffer operations for OLED text and graphics rendering. |
 | `gc` | Provides garbage collection and memory management. |
 | `umqtt.simple` | Implements the MQTT client used to communicate with the Eclipse Mosquitto broker. |
-| [`bme280.py`](software/bme280.py) | Driver for reading temperature, humidity, and atmospheric pressure from the BME280 sensor. |
+| [`bme280.py`](software/bme280.py) | Driver for reading temperature, humidity, atmospheric pressure, and estimated altitude from the BME280 sensor. |
 | [`sh1106.py`](software/sh1106.py) | Driver for controlling the SH1106 OLED display over I2C. |
 | [`wifi_utils.py`](software/wifi_utils.py) | Provides helper functions for establishing and managing Wi-Fi connections. |
 
@@ -241,17 +247,21 @@ The software uses separate modules for sensor measurements, OLED display control
 
 | Module | Main Functions / Methods | Description |
 |---|---|---|
-| [`bme280.py`](software/bme280.py) | `BME280(i2c)`, `temperature()`, `humidity()`, `pressure()` | Initializes the BME280 sensor and reads environmental measurements. |
+| [`bme280.py`](software/bme280.py) | `BME280(i2c)`, `temperature()`, `humidity()`, `pressure()`, `altitude()` | Initializes the BME280 sensor, reads environmental measurements, and estimates altitude. |
 | [`bme280.py`](software/bme280.py) | `read_values()` | Returns temperature, humidity, pressure, and estimated altitude as a tuple. |
 | [`sh1106.py`](software/sh1106.py) | `SH1106_I2C(i2c)`, `text()`, `fill()`, `pixel()` | Initializes the OLED display and draws text or graphics in the display buffer. |
 | [`sh1106.py`](software/sh1106.py) | `show()`, `contrast()`, `poweron()`, `poweroff()` | Updates the display, adjusts brightness, and controls its power state. |
 | [`wifi_utils.py`](software/wifi_utils.py) | `connect()`, `connect_async()` | Establishes a Wi-Fi connection using synchronous or asynchronous operation. |
 | [`wifi_utils.py`](software/wifi_utils.py) | `disconnect()`, `print_status()` | Disconnects the Wi-Fi interface and displays connection status information. |
-| [`main.py`](software/main.py) | Main Application | Coordinates environmental and gas sensor measurements, OLED display modes, RGB LED control, push button input, Wi-Fi connectivity, NTP synchronization, lunar phase calculation, and MQTT communication. Detailed documentation is available in the [Software README](software/README.md). |
+| [`main.py`](software/main.py) | Main Application | Coordinates environmental measurements, gas sensor output voltage monitoring, OLED display modes, RGB LED control, push button input, Wi-Fi connectivity, NTP synchronization, lunar phase calculation, and MQTT communication. Detailed documentation is available in the [Software README](software/README.md). |
 
 The BME280 sensor and SH1106 OLED display communicate through the shared I2C interface using GPIO 4 (SDA) and GPIO 5 (SCL).
 
 The RGB LED is controlled directly through GPIO 12, GPIO 13, and GPIO 14 using the MicroPython `machine.Pin` interface.
+
+The push button is connected to GPIO 15 and uses an internal pull-up resistor.
+
+The MQ-9 analog output voltage is measured through GPIO 26 (ADC0) using the MicroPython `machine.ADC` interface.
 
 Individual hardware modules can be verified using the standalone test programs described in the [Component Tests Documentation](software/tests/README.md).
 
@@ -263,77 +273,230 @@ The following diagram illustrates the main software modules and their interactio
 ![Software Block Diagram](images/software_block_diagram.png)
 
 
+### OLED Display Modes
+
+The SH1106 OLED display provides two display modes that can be switched using the push button.
+
+#### Sensor Measurement Mode
+
+This mode displays the current environmental measurements, gas sensor output voltage, and Wi-Fi and MQTT connection status.
+
+The displayed values include:
+
+- Temperature (°C)
+- Relative humidity (%)
+- Atmospheric pressure (hPa)
+- Estimated altitude (m)
+- Gas sensor output voltage (V)
+- Wi-Fi and MQTT connection status
+
+![Sensor Measurement Mode](images/oled_sensor_screen.jpg)
+
+#### Lunar Phase Mode
+
+This mode displays a graphical representation of the current lunar phase. The lunar phase is estimated using the current UTC time synchronized via NTP.
+
+If time synchronization has not yet been completed, the display shows a waiting message.
+
+![Lunar Phase Mode](images/oled_moon_screen.jpg)
+
+The user can switch between both display modes by pressing the push button connected to GPIO 15.
+
+
 ### Timing and Concurrency
 
 The application uses MicroPython `asyncio` to execute seven concurrent tasks. Each task handles a specific system function and uses asynchronous delays to allow other tasks to execute.
 
 | Task | Interval | Description |
 |------|----------|-------------|
-| Sensor Measurement | 2 s | Reads environmental measurements from the BME280 and analog voltage from the MQ-9 sensor. |
+| Sensor Measurement | 5 s | Reads environmental measurements from the BME280 and analog output voltage from the MQ-9 sensor. |
 | OLED Display Update | 1 s | Updates the active display mode with current information. |
 | Wi-Fi Monitoring | 5 s | Monitors Wi-Fi connectivity and handles reconnection. |
-| MQTT Publishing | 5 s | Publishes sensor measurements to the MQTT broker. |
+| MQTT Publishing | 45 s | Publishes sensor measurements to the MQTT broker in JSON format. |
 | RGB LED Control | 0.5 s | Updates connection status indication and blinking patterns. |
 | Push Button Monitoring | 30 ms | Detects button presses and switches between OLED display modes. |
 | NTP Synchronization | 5 s (retry) | Attempts to synchronize the internal clock until successful. |
 
 The tasks are executed concurrently using `asyncio.gather()`, allowing sensor measurements, display updates, network communication, and user input to operate within a single application.
 
-The MQTT client uses a keepalive interval of 30 seconds. When Wi-Fi is unavailable, the MQTT task checks the connection status every second.
+Sensor measurements are performed every 5 seconds, while MQTT messages are published every 45 seconds to reduce unnecessary network traffic.
+
+The MQTT client uses a keepalive interval of 30 seconds and a connection timeout of 3 seconds. When Wi-Fi is unavailable, the MQTT task checks the connection status every second.
 
 NTP synchronization is performed once after establishing a Wi-Fi connection and is retried every 5 seconds until successful.
 
 
 ### Component Tests
 
-Individual hardware components can be verified independently using standalone test programs before running the complete application.
+Individual hardware components were verified independently using standalone test programs before running the complete application.
 
 | Component | Test Program | Description | Status |
 |---|---|---|---|
 | BME280 | [`bme280_test.py`](software/tests/bme280_test.py) | Verifies environmental sensor measurements and I2C communication. | PASS |
 | SH1106 OLED | [`sh1106_test.py`](software/tests/sh1106_test.py) | Verifies display functionality and graphical rendering. | PASS |
 | RGB LED | [`rgb_test.py`](software/tests/rgb_test.py) | Verifies individual colors and blinking functionality. | PASS |
-| Push Button | [`button_test.py`](software/tests/button_test.py) | Verifies button press and release detection. | Pending |
-| MQ-9 | [`mq9_test.py`](software/tests/mq9_test.py) | Verifies analog signal acquisition using the ADC interface. | Pending |
+| Push Button | [`button_test.py`](software/tests/button_test.py) | Verifies button press and release detection. | PASS |
+| MQ-9 | [`mq9_test.py`](software/tests/mq9_test.py) | Verifies analog voltage measurements using the ADC interface. | PASS |
+
+All individual component tests were completed successfully. The complete system was also tested to verify the correct operation of the integrated hardware and software.
 
 Detailed test procedures, hardware configurations, expected results, and verification results are available in the [Component Tests Documentation](software/tests/README.md).
 
 
-### Web Dashboard
+### Node-RED Dashboard
 
-The project uses Node-RED Dashboard 2.0 to visualize sensor measurements received through MQTT.
+The project uses Node-RED Dashboard 2.0 to visualize sensor measurements received from the Raspberry Pi Pico W through the Eclipse Mosquitto MQTT broker.
 
-The dashboard provides current environmental measurements, historical charts, estimated altitude, and device connection status.
+The dashboard provides:
+
+- Current temperature (°C)
+- Relative humidity (%)
+- Atmospheric pressure (hPa)
+- Estimated altitude (m)
+- MQ-9 gas sensor output voltage (V)
+- Historical charts of sensor measurements from the last hour
+- Device connection status
+
+The dashboard is accessible through a web browser at:
+
+[http://localhost:1880/dashboard/sensor](http://localhost:1880/dashboard/sensor)
 
 ![Node-RED Dashboard](images/dashboard.png)
 
 Detailed configuration, application architecture, and installation instructions are available in the [Dashboard Documentation](dashboard/README.md).
 
 
-## Project Structure
+## Installation and Setup
 
-The repository is organized as follows:
+The following instructions describe how to configure and run the complete MQTT Sensor Monitor on a Linux-based computer.
+
+### Prerequisites
+
+Before starting the system, ensure that the following requirements are met:
+
+- All hardware components are connected according to the electrical schematic.
+- MicroPython is installed on the Raspberry Pi Pico W.
+- Thonny IDE is installed.
+- The required MicroPython libraries are available, including `umqtt.simple`.
+- Eclipse Mosquitto is installed and configured to accept MQTT connections from the Raspberry Pi Pico W.
+- Node.js, Node-RED, and Node-RED Dashboard 2.0 are installed.
+- The provided `flows.json` configuration is imported and deployed in Node-RED.
+
+Detailed Node-RED installation and configuration instructions are available in the [Dashboard Documentation](dashboard/README.md).
+
+### 1. Prepare the Raspberry Pi Pico W
+
+Upload the following files from the `software/` directory to the Raspberry Pi Pico W using Thonny:
+
+- `main.py`
+- `bme280.py`
+- `sh1106.py`
+- `wifi_utils.py`
+
+Create a `config.py` file using the provided [`config_example.py`](software/config_example.py) template.
+
+### 2. Configure the Network
+
+Connect the computer and Raspberry Pi Pico W to the same 2.4 GHz Wi-Fi hotspot. Do not use eduroam.
+
+Find the IP address of the computer:
+
+```bash
+hostname -I
+```
+
+Configure the Wi-Fi credentials and MQTT broker address in `config.py`:
+
+```python
+SSID = "your_wifi_name"
+PSWD = "your_wifi_password"
+MQTT_BROKER = "your_computer_ip"
+```
+
+Upload the configured `config.py` file to the Raspberry Pi Pico W.
+
+The `config.py` file is excluded from Git using `.gitignore` to prevent publishing private Wi-Fi credentials.
+
+### 3. Start the MQTT Broker
+
+Start the Eclipse Mosquitto service:
+
+```bash
+sudo systemctl start mosquitto
+```
+
+Verify that the service is running:
+
+```bash
+systemctl is-active mosquitto
+```
+
+The expected output is:
+
+```text
+active
+```
+
+### 4. Start Node-RED
+
+Open a new terminal and run:
+
+```bash
+node-red
+```
+
+Keep the terminal open while the system is running.
+
+### 5. Start the Main Application
+
+Run `main.py` on the Raspberry Pi Pico W using Thonny.
+
+Wait until the RGB LED turns green, indicating that both Wi-Fi and MQTT connections have been successfully established.
+
+The OLED display should show the current sensor measurements and connection status.
+
+### 6. Open the Node-RED Dashboard
+
+Open the following address in a web browser:
+
+[http://localhost:1880/dashboard](http://localhost:1880/dashboard)
+
+The dashboard displays current sensor measurements, historical data, and device connection status.
+
+### 7. Verify MQTT Communication
+
+To verify that the MQTT broker is receiving messages from the Raspberry Pi Pico W, open another terminal and run:
+
+```bash
+mosquitto_sub -h localhost -t 'de2/#' -v
+```
+
+Incoming MQTT messages should appear in the terminal.
+
+The system is now ready for operation.
+
+
+## Project Structure
 
 ```text
 DE2-projekt-MQTT-sensor-monitor/
 ├── dashboard/
 │   ├── README.md
 │   └── flows.json
-│
 ├── datasheets/
-│   ├── raspberry_pi_pico_w.pdf
 │   ├── bme280.pdf
-│   ├── sh1106.pdf
-│   └── mq9.pdf
-│
+│   ├── mq9.pdf
+│   ├── raspberry_pi_pico_w.pdf
+│   └── sh1106.pdf
 ├── images/
 │   ├── Electrical_Scheme_DE2.png
+│   ├── Poster.png
 │   ├── block_diagram.png
 │   ├── dashboard.png
+│   ├── oled_moon_screen.jpg
+│   ├── oled_sensor_screen.jpg
 │   ├── physical_setup.jpg
-│   ├── poster.png
 │   └── software_block_diagram.png
-│
 ├── software/
 │   ├── tests/
 │   │   ├── README.md
@@ -348,7 +511,6 @@ DE2-projekt-MQTT-sensor-monitor/
 │   ├── main.py
 │   ├── sh1106.py
 │   └── wifi_utils.py
-│
 ├── .gitignore
 ├── LICENSE
 └── README.md
