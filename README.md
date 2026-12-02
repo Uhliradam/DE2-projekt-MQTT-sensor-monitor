@@ -296,7 +296,7 @@ The displayed values include:
 
 <p align="center">
 <img src="images/oled_sensor_screen.jpg" alt="Sensor Measurement Mode" width="300">
-<p>
+</p>
 
 #### Lunar Phase Mode
 
@@ -306,7 +306,7 @@ If time synchronization has not yet been completed, the display shows a waiting 
 
 <p align="center">
 <img src="images/oled_moon_screen.jpg" alt="Lunar Phase Mode" width="300">
-<p>
+</p>
 
 The user can switch between both display modes by pressing the push button connected to GPIO 15.
 
