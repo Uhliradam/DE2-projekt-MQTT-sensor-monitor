@@ -6,7 +6,7 @@ An IoT environmental monitoring system that measures temperature, humidity, and 
 
 ## Poster
 
-![Project Poster](images/poster.png)
+![Project Poster](images/Poster.png)
 
 
 ## Video Demonstration
