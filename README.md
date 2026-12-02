@@ -187,7 +187,9 @@ The following schematic shows the detailed electrical connections and pin assign
 
 The following image shows the final hardware setup of the MQTT Sensor Monitor, including the Raspberry Pi Pico W, BME280 sensor, SH1106 OLED display, RGB LED module, push button, and MQ-9 gas sensor with a voltage divider.
 
-![Physical Hardware Setup](images/physical_setup.jpg)
+<p align="center">
+  <img src="images/physical_setup.jpg" alt="Physical Hardware Setup" width="600">
+</p>
 
 
 ## Software
@@ -290,7 +292,9 @@ The displayed values include:
 - Gas sensor output voltage (V)
 - Wi-Fi and MQTT connection status
 
-![Sensor Measurement Mode](images/oled_sensor_screen.jpg)
+<p align="center">
+<img src="images/oled_sensor_screen.jpg" alt="Sensor Measurement Mode" width="300">
+<p>
 
 #### Lunar Phase Mode
 
@@ -298,7 +302,9 @@ This mode displays a graphical representation of the current lunar phase. The lu
 
 If time synchronization has not yet been completed, the display shows a waiting message.
 
-![Lunar Phase Mode](images/oled_moon_screen.jpg)
+<p align="center">
+<img src="images/oled_moon_screen.jpg" alt="Lunar Phase Mode" width="300">
+<p>
 
 The user can switch between both display modes by pressing the push button connected to GPIO 15.
 
