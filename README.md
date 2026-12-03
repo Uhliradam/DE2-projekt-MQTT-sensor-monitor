@@ -360,7 +360,6 @@ The dashboard provides:
 - Current temperature (°C)
 - Relative humidity (%)
 - Atmospheric pressure (hPa)
-- Estimated altitude (m)
 - MQ-9 gas sensor output voltage (V)
 - Historical charts of sensor measurements from the last hour
 - Device connection status
@@ -377,6 +376,7 @@ Detailed configuration, application architecture, and installation instructions 
 ## Installation and Setup
 
 The following instructions describe how to configure and run the complete MQTT Sensor Monitor on a Linux-based computer.
+
 
 ### Prerequisites
 
@@ -470,6 +470,7 @@ Open the following address in a web browser:
 [http://localhost:1880/dashboard](http://localhost:1880/dashboard)
 
 The dashboard displays current sensor measurements, historical data, and device connection status.
+
 
 ### 7. Verify MQTT Communication
 
