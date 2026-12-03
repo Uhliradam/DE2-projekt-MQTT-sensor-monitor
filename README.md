@@ -528,7 +528,7 @@ DE2-projekt-MQTT-sensor-monitor/
 
 ## AI Usage
 
-Artificial intelligence tools (ChatGPT) were used to assist with software development, debugging, technical documentation, and language corrections.
+Artificial intelligence tools (ChatGPT and Claude) were used to assist with software development, debugging, technical documentation, and language corrections.
 
 All AI-generated suggestions were reviewed by the project team. The team takes full responsibility for the final implementation, testing, and documentation.
 
