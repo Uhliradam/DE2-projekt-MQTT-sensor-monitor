@@ -37,6 +37,7 @@ An IoT environmental monitoring system that measures temperature, humidity, and 
   - [Node-RED Dashboard](#node-red-dashboard)
 - [Installation and Setup](#installation-and-setup)
 - [Project Structure](#project-structure)
+- [AI Usage](#ai-usage)
 - [License](#license)
 - [Related Documentation](#related-documentation)
 
@@ -524,6 +525,12 @@ DE2-projekt-MQTT-sensor-monitor/
 ├── LICENSE
 └── README.md
 ```
+
+## AI Usage
+
+Artificial intelligence tools (ChatGPT) were used to assist with software development, debugging, technical documentation, and language corrections.
+
+All AI-generated suggestions were reviewed by the project team. The team takes full responsibility for the final implementation, testing, and documentation.
 
 
 ## License
