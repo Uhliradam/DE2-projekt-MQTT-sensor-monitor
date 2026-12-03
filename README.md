@@ -29,6 +29,7 @@ An IoT environmental monitoring system that measures temperature, humidity, and 
   - [Software Dependencies](#software-dependencies)
   - [Module Interfaces (API)](#module-interfaces-api)
   - [Software Block Diagram](#software-block-diagram)
+  - [Software Flowchart](#software-flowchart)
   - [OLED Display Modes](#oled-display-modes)
     - [Sensor Measurement Mode](#sensor-measurement-mode)
     - [Lunar Phase Mode](#lunar-phase-mode)
@@ -276,6 +277,15 @@ Individual hardware modules can be verified using the standalone test programs d
 The following diagram illustrates the main software modules and their interactions within the MQTT Sensor Monitor.
 
 ![Software Block Diagram](images/software_block_diagram.png)
+
+
+### Software Flowchart
+
+The flowchart illustrates the program execution, system initialization, asynchronous tasks, and application control flow.
+
+<p align="center">
+  <img src="images/software_flowchart.png" alt="Software Flowchart" width="800">
+</p>
 
 
 ### OLED Display Modes
