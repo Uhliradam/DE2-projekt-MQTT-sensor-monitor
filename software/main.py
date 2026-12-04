@@ -87,7 +87,7 @@ WIFI_COUNTRY = "CZ"     # povolí evropské kanály 12 a 13
 MQTT_CLIENT_ID = "pico01"
 MQTT_TOPIC_DATA = b"de2/pico01/data"
 MQTT_TOPIC_STATUS = b"de2/pico01/status"
-MQTT_KEEPALIVE_S = 30   # broker pozná výpadek Pica do 1,5 × 30 s
+MQTT_KEEPALIVE_S = 90   # musí být delší než MQTT_INTERVAL_S; výpadek se pozná do 1,5 × 90 s
 MQTT_TIMEOUT_S = 3      # max. čekání na síť, aby se nezasekly ostatní tasky
 
 # Měsíc
@@ -388,7 +388,7 @@ async def mqtt_task(state):
                 print("MQTT: pripojeno k", MQTT_BROKER)
 
             client.publish(MQTT_TOPIC_DATA, make_payload(state.values, state.gas))
-        except OSError as e:
+        except Exception as e:      # OSError (síť) i MQTTException (broker odmítl)
             print("MQTT chyba:", e)
             if client is not None:
                 mqtt_close(client)
