@@ -284,7 +284,7 @@ The following diagram illustrates the main software modules and their interactio
 The flowchart illustrates the program execution, system initialization, asynchronous tasks, and application control flow.
 
 <p align="center">
-  <img src="images/software_flowchart.png" alt="Software Flowchart" width="800">
+  <img src="images/software_flowchart.svg" alt="Software Flowchart" width="800">
 </p>
 
 
