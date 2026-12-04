@@ -184,7 +184,7 @@ The detailed connections are illustrated in the electrical schematic below.
 
 The following schematic shows the detailed electrical connections and pin assignments of the Raspberry Pi Pico W, BME280 sensor, SH1106 OLED display, RGB LED module, push button, and MQ-9 gas sensor with a voltage divider consisting of two 10 kΩ resistors.
 
-![Electrical Schematic](images/Electrical_Scheme_DE2.svg)
+![Electrical Schematic](images/Electrical_Scheme_DE2.png)
 
 
 ### Physical Hardware Setup
