@@ -347,7 +347,7 @@ After establishing an MQTT connection, the application publishes a retained `onl
 
 An `offline` message is configured as the retained MQTT Last Will, allowing the broker to indicate an unexpected connection loss.
 
-The MQTT client uses a keepalive interval of 30 seconds and a connection timeout of three seconds.
+The MQTT client uses a keepalive interval of 90 seconds and a connection timeout of three seconds.
 
 
 ## Error Handling
