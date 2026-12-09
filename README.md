@@ -516,7 +516,8 @@ DE2-projekt-MQTT-sensor-monitor/
 │   ├── oled_moon_screen.jpg
 │   ├── oled_sensor_screen.jpg
 │   ├── physical_setup.jpg
-│   └── software_block_diagram.png
+│   ├── software_block_diagram.png
+│   └── software_flowchart.svg
 ├── software/
 │   ├── tests/
 │   │   ├── README.md
