@@ -357,7 +357,7 @@ The application includes basic error handling for selected hardware and communic
 | Error | Application Behavior |
 |---|---|
 | Missing I2C device | Prints a warning to the console. |
-| BME280 initialization failure | Returns `None` and continues running. |
+| BME280 initialization failure | Returns `None` and continues running without BME280 measurements. |
 | BME280 reading failure | Stores `None` instead of environmental measurements. |
 | OLED initialization failure | Skips display updates. |
 | OLED communication failure | Prints an error message and continues. |
