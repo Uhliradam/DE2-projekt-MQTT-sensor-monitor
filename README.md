@@ -89,7 +89,7 @@ The MQTT Sensor Monitor collects environmental data using BME280 and MQ-9 sensor
 |------|--------|-------------|
 | 1 | System Startup | Raspberry Pi Pico W initializes the sensors, OLED display, RGB LED, push button, and Wi-Fi interface. |
 | 2 | Wi-Fi Connection | The device connects to the configured Wi-Fi network. |
-| 3 | Time Synchronization | The device synchronizes its internal clock with UTC using NTP. |
+| 3 | Time Synchronization | After connecting to Wi-Fi, the device synchronizes its internal clock with UTC using NTP independently of MQTT communication. |
 | 4 | MQTT Connection | The device establishes a connection with the MQTT broker and publishes its online status. |
 | 5 | Sensor Measurement | The BME280 measures temperature, humidity, and atmospheric pressure, from which altitude is estimated. The analog output voltage of the MQ-9 sensor is measured using ADC. |
 | 6 | Data Transmission | Sensor readings are published to the MQTT broker in JSON format at regular intervals. |
