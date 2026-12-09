@@ -340,7 +340,7 @@ The tasks are executed concurrently using `asyncio.gather()`, allowing sensor me
 
 Sensor measurements are performed every 5 seconds, while MQTT messages are published every 45 seconds to reduce unnecessary network traffic.
 
-The MQTT client uses a keepalive interval of 30 seconds and a connection timeout of 3 seconds. When Wi-Fi is unavailable, the MQTT task checks the connection status every second.
+The MQTT client uses a keepalive interval of 90 seconds and a connection timeout of 3 seconds. When Wi-Fi is unavailable, the MQTT task checks the connection status every second.
 
 NTP synchronization is performed once after establishing a Wi-Fi connection and is retried every 5 seconds until successful.
 
