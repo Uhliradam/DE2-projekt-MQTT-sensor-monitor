@@ -11,8 +11,15 @@ An IoT environmental monitoring system that measures temperature, humidity, and 
 
 
 ## Video Demonstration
-*Coming soon*
+<p align="center">
+  <a href="https://youtu.be/BJrvr8N4B9E">
+    <img src="https://img.youtube.com/vi/BJrvr8N4B9E/0.jpg" alt="Project Demonstration Video" width="650">
+  </a>
+</p>
 
+<p align="center">
+  <a href="https://youtu.be/BJrvr8N4B9E">Watch the demonstration video on YouTube</a>
+</p>
 
 ## Table of Contents
 - [Overview](#overview)
